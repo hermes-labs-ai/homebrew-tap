@@ -25,7 +25,7 @@ class KwikEGate < Formula
     system bin/"kwik-e-gate", "run", "--mode", "fast"
     assert_match '"status": "PASS"', shell_output("#{bin}/kwik-e-gate verify")
 
-    (testpath/"app.py").write "answer = 43\n"
+    File.write(testpath/"app.py", "answer = 43\n")
     assert_match "stale", shell_output("#{bin}/kwik-e-gate verify", 1)
   end
 end
