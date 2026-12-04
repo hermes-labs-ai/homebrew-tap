@@ -3,8 +3,8 @@ class Lintlang < Formula
 
   desc "Static linter for AI agent configs, tool descriptions, and system prompts"
   homepage "https://lintlang.ai/"
-  url "https://files.pythonhosted.org/packages/aa/f6/e854dca66f3a84224f6d9a9510d23ed1fa45417e161d4e6264888cc2761d/lintlang-0.8.3.tar.gz"
-  sha256 "f901fe9068ca687672c8e9915f3f8104b627e788af586fececed2fe374147a62"
+  url "https://files.pythonhosted.org/packages/a6/24/d375c805e3302ce70bfb853b2916be82dbe8d170ff9eaeb50f5cfd5f04c1/lintlang-0.9.0.tar.gz"
+  sha256 "3bcc0a30caf315fad49894be5161694809ea2899ea3e2a6cb8670fd2398dcd70"
   license "Apache-2.0"
 
   depends_on "libyaml"
