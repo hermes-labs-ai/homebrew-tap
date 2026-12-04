@@ -15,7 +15,7 @@ class KwikEGate < Formula
   end
 
   test do
-    ENV.prepend_path "PATH", Formula["python@3.13"].opt_libexec/"bin"
+    ENV.prepend_path "PATH", formula_opt_libexec("python@3.13")/"bin"
     assert_match version.to_s, shell_output("#{bin}/kwik-e-gate --version")
 
     system "git", "init", "-q"
