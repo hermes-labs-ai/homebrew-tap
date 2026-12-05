@@ -6,9 +6,10 @@ class ClaudeRouter < Formula
   url "https://files.pythonhosted.org/packages/4f/58/d183d2d653b0df774ed5c56768624663b1af0a47d382a172ff036dc84735/claude_router-1.1.1.tar.gz"
   sha256 "551ddb452f58ea0d425e0f347b5597066206a9db94de3be895fe063622993e8d"
   license "MIT"
+  revision 1
 
   depends_on "numpy"
-  depends_on "python@3.13"
+  depends_on "python@3.14"
 
   resource "certifi" do
     url "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz"
@@ -36,10 +37,10 @@ class ClaudeRouter < Formula
   end
 
   def install
-    venv = virtualenv_create(libexec, "python3.13")
+    venv = virtualenv_create(libexec, "python3.14")
 
     # numpy comes from Homebrew's numpy formula; expose it to this virtualenv.
-    site_packages = Language::Python.site_packages("python3.13")
+    site_packages = Language::Python.site_packages("python3.14")
     numpy_site = formula_opt_prefix("numpy")/site_packages
     (libexec/site_packages/"homebrew-numpy.pth").write "#{numpy_site}\n"
 
