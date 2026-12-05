@@ -3,8 +3,8 @@ class HermesSupersearch < Formula
 
   desc "Deadline-bounded local search fan-out with source-explicit JSON receipts"
   homepage "https://github.com/hermes-labs-ai/supersearch"
-  url "https://files.pythonhosted.org/packages/75/ae/aa3bc030e2016b6b20be32cc9994f87b4e91cc0272c8d1d875f608b39463/hermes_supersearch-0.11.1.tar.gz"
-  sha256 "9c9e0d9b2ea4456167ea3717a77817e17f602929753291db06c6fdc4a12fbd8b"
+  url "https://files.pythonhosted.org/packages/52/14/6ee89048f9f9fdb9280717225b0f0bf8afbeb4bdb9644a47178762293064/hermes_supersearch-0.12.0.tar.gz"
+  sha256 "9a9944cd3dfa8409fd5e9060bad9716a32adfc972881ca7b3edc1340806225c9"
   license "Apache-2.0"
 
   depends_on "cmake" => :build
@@ -107,8 +107,34 @@ class HermesSupersearch < Formula
   end
 
   test do
+    require "json"
+
     assert_equal version.to_s, shell_output("#{bin}/supersearch --version").strip
     assert_match "supersearch verify", shell_output("#{bin}/supersearch --help")
     system libexec/"bin/python", "-c", "import numpy, lxml.etree, ddgs, supersearch"
+
+    (testpath/"receipt.json").write <<~JSON
+      {
+        "schema_version": "supersearch.search.v1",
+        "query": "synthetic query",
+        "status": "unavailable",
+        "result_count": 0,
+        "results": [],
+        "sources": [
+          {"name": "ddg", "status": "failed", "result_count": 0, "diagnostics": ["synthetic error"]},
+          {"name": "hn", "status": "completed", "result_count": 0, "diagnostics": []}
+        ]
+      }
+    JSON
+    coverage = JSON.parse(shell_output("#{bin}/supersearch receipt-coverage receipt.json"))
+    assert_equal({
+      "schema_version" => "supersearch.coverage.v1",
+      "status"         => "unavailable",
+      "result_count"   => 0,
+      "sources"        => [
+        { "name" => "ddg", "status" => "failed", "result_count" => 0 },
+        { "name" => "hn", "status" => "completed", "result_count" => 0 },
+      ],
+    }, coverage)
   end
 end
