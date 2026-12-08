@@ -6,12 +6,21 @@ endorsement. Product source, issues, and releases remain in each tool's reposito
 
 ## Install a tool
 
-With [Homebrew](https://brew.sh/) installed:
+With [Homebrew](https://brew.sh/) installed, use Hermes Gate for repository
+completion and Git policy checks.
 
 ```sh
 brew tap hermes-labs-ai/tap
 brew install hermes-labs-ai/tap/hermes-gate
 hermes-gate --version
+```
+
+Use Kwik-e-Gate to run repository-defined checks and save a PASS or FAIL
+receipt. Review the [Kwik-e-Gate formula](Formula/kwik-e-gate.rb) before installing.
+
+```sh
+brew install hermes-labs-ai/tap/kwik-e-gate
+kwik-e-gate --version
 ```
 
 Use the fully qualified `hermes-labs-ai/tap/<formula>` name to select this tap.
