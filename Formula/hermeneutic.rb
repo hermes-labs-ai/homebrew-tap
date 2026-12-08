@@ -3,8 +3,8 @@ class Hermeneutic < Formula
 
   desc "Mine corrections from AI agent session logs into guidance for similar tasks"
   homepage "https://hermes-labs.ai/hermeneutic"
-  url "https://files.pythonhosted.org/packages/f8/03/029db76ee626fe248a1ba2380a4bb09d2c094cd3766e3122c2a4fd63529b/hermeneutic-0.1.12.tar.gz"
-  sha256 "c0c7bd466f358514611853ecc099d9065cfd0981816353efdd9de6cf13351b2f"
+  url "https://files.pythonhosted.org/packages/5d/c3/b62ada0d24d647dcbdf692f1097a84c56a184210500baa23ad08098471c0/hermeneutic-0.1.15.tar.gz"
+  sha256 "3ed611d638f000dbe54d6a463b091d90a13984cd8d84785f03a162591f909b07"
   license "Apache-2.0"
 
   depends_on "python@3.13"
@@ -15,5 +15,8 @@ class Hermeneutic < Formula
 
   test do
     assert_match "hermeneutic #{version}", shell_output("#{bin}/hermeneutic --version")
+
+    (testpath/"draft.txt").write "Done — shipped 14 files, all tests pass.\n"
+    assert_match "RISK", shell_output("#{bin}/hermeneutic gate --draft draft.txt", 1)
   end
 end
