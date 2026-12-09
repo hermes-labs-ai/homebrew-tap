@@ -3,8 +3,8 @@ class HermesSupersearch < Formula
 
   desc "Deadline-bounded local search fan-out with source-explicit JSON receipts"
   homepage "https://github.com/hermes-labs-ai/supersearch"
-  url "https://files.pythonhosted.org/packages/36/f9/ee4297914abda4a4d3bae882d822424a49fb9b1541d14aa5fa50bb510332/hermes_supersearch-0.12.1.tar.gz"
-  sha256 "99adf37f14d1588559160e8850eef813ba25cdac1cbece3e1a91e36fb36596a6"
+  url "https://files.pythonhosted.org/packages/c2/97/68c9ee50a5bf74802dff510535b6e4981233dddffe90e74b2293b195015c/hermes_supersearch-0.13.0.tar.gz"
+  sha256 "fca6eadf5ae66ecb6b2613fdafcb3c4e0372295c0269809eb20ac0c3f3eed37e"
   license "Apache-2.0"
 
   depends_on "cmake" => :build
@@ -136,5 +136,37 @@ class HermesSupersearch < Formula
         { "name" => "hn", "status" => "completed", "result_count" => 0 },
       ],
     }, coverage)
+
+    # Exercise the released multi-query interface without contacting search providers.
+    (testpath/"batch.py").write <<~PYTHON
+      from unittest.mock import patch
+      from supersearch import batch_search
+      from supersearch.search import SearchResult
+
+      def provider(query, *, source_statuses, **kwargs):
+          source_statuses.append({
+              "name": "ddg", "status": "completed", "result_count": 1, "diagnostics": [],
+          })
+          return [SearchResult(query, "https://example.test/shared", "fixture", sources=["ddg"])]
+
+      with patch("socket.socket.connect", side_effect=AssertionError("network disabled")):
+          with patch("supersearch.product.search_all", side_effect=provider):
+              receipt = batch_search(["syntax", "examples"], sources=["ddg"])
+          assert receipt["schema_version"] == "supersearch.batch.v1"
+          assert receipt["status"] == "ok"
+          assert [row["query"] for row in receipt["queries"]] == ["syntax", "examples"]
+          assert receipt["result_count"] == 1
+          assert [obs["query_id"] for obs in receipt["results"][0]["observations"]] == [1, 2]
+
+          with patch("supersearch.product.search_all") as unexpected:
+              try:
+                  batch_search(["duplicate", " duplicate "], sources=["ddg"])
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError("duplicate query was accepted")
+              unexpected.assert_not_called()
+    PYTHON
+    system libexec/"bin/python", testpath/"batch.py"
   end
 end
