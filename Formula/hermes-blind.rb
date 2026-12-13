@@ -3,8 +3,8 @@ class HermesBlind < Formula
 
   desc "Deterministic prompt and session recovery scaffolds for coding agents"
   homepage "https://hermes-labs.ai/open-source"
-  url "https://files.pythonhosted.org/packages/83/ee/14a2b04c9b0688161b659a846d608d4c37b4203609fcde3940b925afe56f/hermes_blind-0.4.0.tar.gz"
-  sha256 "dbdf8e340dc8d655c94b3f3fc948f62e29bc93c0d3d1375fb178836eaa3851ae"
+  url "https://files.pythonhosted.org/packages/65/c2/e6aa9288dde1a240858f95bbdae20dd386e1a1ba9e8352bbd5fd4812d04d/hermes_blind-0.4.1.tar.gz"
+  sha256 "5092a3d133377f021657b3041643b23d478046677d75a5fa76e205151d66b309"
   license "Apache-2.0"
 
   depends_on "python@3.13"
