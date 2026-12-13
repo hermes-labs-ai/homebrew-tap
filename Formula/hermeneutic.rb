@@ -3,8 +3,8 @@ class Hermeneutic < Formula
 
   desc "Mine corrections from AI agent session logs into guidance for similar tasks"
   homepage "https://hermes-labs.ai/hermeneutic"
-  url "https://files.pythonhosted.org/packages/5d/c3/b62ada0d24d647dcbdf692f1097a84c56a184210500baa23ad08098471c0/hermeneutic-0.1.15.tar.gz"
-  sha256 "3ed611d638f000dbe54d6a463b091d90a13984cd8d84785f03a162591f909b07"
+  url "https://files.pythonhosted.org/packages/d9/cd/6ca9b842b4c7587f4820732ec890d1e50fd276a240b425298a6981038603/hermeneutic-0.1.17.tar.gz"
+  sha256 "148fc3763417e826899b6cb60b3509f1a868ac9965bd1a8e688c56078f0b0718"
   license "Apache-2.0"
 
   depends_on "python@3.13"
