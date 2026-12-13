@@ -20,12 +20,14 @@ class Lintlang < Formula
   end
 
   test do
-    assert_match "lintlang #{version}", shell_output("#{bin}/lintlang --version")
+    cli = (bin/"lintlang").to_s.shellescape
+    assert_match "lintlang #{version}", shell_output("#{cli} --version")
 
-    (testpath/"tools.json").write <<~JSON
+    tools = testpath/"tools.json"
+    tools.write <<~JSON
       {"tools": [{"name": "run", "description": "Does stuff."}]}
     JSON
-    output = shell_output("#{bin}/lintlang scan #{testpath}/tools.json --fail-on fail", 1)
+    output = shell_output("#{cli} scan #{tools.to_s.shellescape} --fail-on fail", 1)
     assert_match "H1.2", output
   end
 end
