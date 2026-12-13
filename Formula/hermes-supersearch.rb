@@ -3,8 +3,8 @@ class HermesSupersearch < Formula
 
   desc "Deadline-bounded local search fan-out with source-explicit JSON receipts"
   homepage "https://github.com/hermes-labs-ai/supersearch"
-  url "https://files.pythonhosted.org/packages/c2/97/68c9ee50a5bf74802dff510535b6e4981233dddffe90e74b2293b195015c/hermes_supersearch-0.13.0.tar.gz"
-  sha256 "fca6eadf5ae66ecb6b2613fdafcb3c4e0372295c0269809eb20ac0c3f3eed37e"
+  url "https://files.pythonhosted.org/packages/64/a3/a9da2e4f22019b7186e3cc51f28a492c00e558f87f0260396e34e9bba3b0/hermes_supersearch-0.13.1.tar.gz"
+  sha256 "aedddf6b46515f0f9a87c43d7c369ee30a7a590ca1dacdd6d6c435ae8a5dad06"
   license "Apache-2.0"
 
   depends_on "cmake" => :build
@@ -21,8 +21,8 @@ class HermesSupersearch < Formula
   end
 
   resource "certifi" do
-    url "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz"
-    sha256 "741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55"
+    url "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz"
+    sha256 "af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e"
   end
 
   resource "charset-normalizer" do
