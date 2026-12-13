@@ -15,8 +15,17 @@ class QuickGate < Formula
   test do
     assert_match "quick-gate #{version}", shell_output("#{bin}/quick-gate --version")
 
-    finding = { id: "lint-1", gate: "lint", files: ["app.js"], summary: "Unused variable", actual: 1, threshold: 0 }
-    (testpath/"failures.json").write JSON.generate(run_id: "brew", mode: "quick", status: "fail", findings: [finding])
+    (testpath/"failures.json").write <<~JSON
+      {
+        "version": "1.0.0", "run_id": "brew", "mode": "quick", "status": "fail",
+        "timestamp": "2026-12-13T00:00:00Z",
+        "gates": [{"name": "lint", "status": "fail"}],
+        "findings": [{
+          "id": "lint-1", "gate": "lint", "files": ["app.js"], "severity": "medium",
+          "summary": "Unused variable", "actual": 1, "threshold": 0, "status": "fail"
+        }]
+      }
+    JSON
     result = JSON.parse(shell_output("#{bin}/quick-gate summarize --input failures.json"))
     brief = JSON.parse(File.read(result.fetch("briefJsonPath")))
     assert_equal "fail", brief.fetch("status")
