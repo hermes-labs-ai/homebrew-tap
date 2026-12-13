@@ -1,8 +1,8 @@
 class QuickGate < Formula
   desc "Deterministic JavaScript and TypeScript CI quality gate"
-  homepage "https://github.com/hermes-labs-ai/quick-gate-js"
-  url "https://registry.npmjs.org/quick-gate/-/quick-gate-0.3.2.tgz"
-  sha256 "2d6e29b0f63e7fefdf03d5ffe86cbbdf220c3175542017d571a54fef3ed9b2a6"
+  homepage "https://github.com/hermes-labs-ai/kwik-e-gate"
+  url "https://registry.npmjs.org/quick-gate/-/quick-gate-0.4.0.tgz"
+  sha256 "b9d421abd1d038fb81af0f950d0bbdacca7287edc10fd7fdb345102bcf3d2715"
   license "Apache-2.0"
 
   depends_on "node"
@@ -14,5 +14,14 @@ class QuickGate < Formula
 
   test do
     assert_match "quick-gate #{version}", shell_output("#{bin}/quick-gate --version")
+
+    finding = { id: "lint-1", gate: "lint", files: ["app.js"], summary: "Unused variable", actual: 1, threshold: 0 }
+    (testpath/"failures.json").write JSON.generate(run_id: "brew", mode: "quick", status: "fail", findings: [finding])
+    result = JSON.parse(shell_output("#{bin}/quick-gate summarize --input failures.json"))
+    brief = JSON.parse(File.read(result.fetch("briefJsonPath")))
+    assert_equal "fail", brief.fetch("status")
+    action = brief.fetch("priority_actions").fetch(0)
+    assert_equal "lint-1", action.fetch("finding_id")
+    assert_equal ["app.js"], action.fetch("target_files")
   end
 end
