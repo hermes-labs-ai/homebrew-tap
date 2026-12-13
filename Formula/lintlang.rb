@@ -3,8 +3,8 @@ class Lintlang < Formula
 
   desc "Static linter for AI agent configs, tool descriptions, and system prompts"
   homepage "https://lintlang.ai/"
-  url "https://files.pythonhosted.org/packages/ad/40/b527cbda0b7b6880176415e6dae9d1aabcda30238691454077790dd8aff3/lintlang-0.9.1.tar.gz"
-  sha256 "917b29d25cdd556541056a1ea15e19d002a2e16426eb2bcf0b387075d8be9d80"
+  url "https://files.pythonhosted.org/packages/5d/3e/7e5f9f057b62b2deadacce3d348a9aa78de678797817b04e3a8ede1b86a0/lintlang-0.10.0.tar.gz"
+  sha256 "d0093b1492769d4f5b50125bb932fa1bfb896ca672da5c58175bcf0b78f03c09"
   license "Apache-2.0"
 
   depends_on "libyaml"
@@ -20,12 +20,14 @@ class Lintlang < Formula
   end
 
   test do
-    assert_match "lintlang #{version}", shell_output("#{bin}/lintlang --version")
+    cli = (bin/"lintlang").to_s.shellescape
+    assert_match "lintlang #{version}", shell_output("#{cli} --version")
 
-    (testpath/"tools.json").write <<~JSON
+    tools = testpath/"tools.json"
+    tools.write <<~JSON
       {"tools": [{"name": "run", "description": "Does stuff."}]}
     JSON
-    output = shell_output("#{bin}/lintlang scan #{testpath}/tools.json --fail-on fail", 1)
+    output = shell_output("#{cli} scan #{tools.to_s.shellescape} --fail-on fail", 1)
     assert_match "H1.2", output
   end
 end
