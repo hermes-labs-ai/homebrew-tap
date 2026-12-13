@@ -3,8 +3,8 @@ class HermesRubric < Formula
 
   desc "Evidence-first structured scoring of AI artifacts with LLM-as-judge backends"
   homepage "https://hermes-labs.ai/hermes-rubric"
-  url "https://files.pythonhosted.org/packages/64/78/a04ce1adda907c97a4e2326fdff20dbcdb0c2d04317e67c18603b0bf59fb/hermes_rubric-1.2.3.tar.gz"
-  sha256 "29247d9918119171ffa102477ddc4354e9478a7c4dedc6da5e2984cf45b374c6"
+  url "https://files.pythonhosted.org/packages/e1/4c/b64c14b29db1d3bd0ef387aea1e825e8f33d3f98f0a2da6cea7a615f3725/hermes_rubric-1.3.2.tar.gz"
+  sha256 "b23fd69325c5bf35a248e3aafbf94ecc7693a7c27606b07bd7fc78c9e0408894"
   license "Apache-2.0"
 
   depends_on "libyaml"
@@ -20,6 +20,7 @@ class HermesRubric < Formula
   end
 
   test do
-    assert_match version.to_s, shell_output("#{bin}/hermes-rubric --version")
+    assert_equal "hermes-rubric #{version}\n", shell_output("#{bin}/hermes-rubric --version")
+    assert_match "--out", shell_output("#{bin}/hermes-rubric render --help")
   end
 end
