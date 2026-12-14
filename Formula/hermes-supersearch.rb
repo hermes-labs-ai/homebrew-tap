@@ -3,8 +3,8 @@ class HermesSupersearch < Formula
 
   desc "Deadline-bounded local search fan-out with source-explicit JSON receipts"
   homepage "https://github.com/hermes-labs-ai/supersearch"
-  url "https://files.pythonhosted.org/packages/64/a3/a9da2e4f22019b7186e3cc51f28a492c00e558f87f0260396e34e9bba3b0/hermes_supersearch-0.13.1.tar.gz"
-  sha256 "aedddf6b46515f0f9a87c43d7c369ee30a7a590ca1dacdd6d6c435ae8a5dad06"
+  url "https://files.pythonhosted.org/packages/40/2b/9baf298d90a9a4d98f0a7b20ff19f78e9d4440fdbf73ea7603b71cc50317/hermes_supersearch-0.13.2.tar.gz"
+  sha256 "10bea2ccbd2b6813542a0cbd30a8ce517b5687e82d68ff59864be63d1c71160d"
   license "Apache-2.0"
 
   depends_on "cmake" => :build
@@ -85,6 +85,8 @@ class HermesSupersearch < Formula
     sha256 "63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63"
   end
 
+  deny_network_access! :test
+
   def install
     venv = virtualenv_create(libexec, "python3.14")
 
@@ -110,14 +112,27 @@ class HermesSupersearch < Formula
     require "json"
 
     assert_equal version.to_s, shell_output("#{bin}/supersearch --version").strip
-    assert_match "supersearch verify", shell_output("#{bin}/supersearch --help")
+    help = shell_output("#{bin}/supersearch --help")
+    assert_match "supersearch verify", help
+    # Older CLIs can treat an unknown command as a public search query.
+    assert_match "supersearch receipt-coverage ", help
     system libexec/"bin/python", "-c", "import numpy, lxml.etree, ddgs, supersearch"
 
-    (testpath/"receipt.json").write <<~JSON
+    receipt = <<~JSON
       {
         "schema_version": "supersearch.search.v1",
         "query": "synthetic query",
         "status": "unavailable",
+        "retrieved_at": "2026-12-14T00:00:00Z",
+        "execution": {
+          "mode": "parallel",
+          "deadline_seconds": 12,
+          "deadline_enforced": true,
+          "duration_ms": 42,
+          "rerank_requested": false,
+          "llm_required": false
+        },
+        "cache": {"policy": "source_default", "ddgs_ttl_seconds": 86400, "note": "Synthetic fixture."},
         "result_count": 0,
         "results": [],
         "sources": [
@@ -126,7 +141,9 @@ class HermesSupersearch < Formula
         ]
       }
     JSON
+    (testpath/"receipt.json").write receipt
     coverage = JSON.parse(shell_output("#{bin}/supersearch receipt-coverage receipt.json"))
+    assert_equal receipt, (testpath/"receipt.json").read
     assert_equal({
       "schema_version" => "supersearch.coverage.v1",
       "status"         => "unavailable",
