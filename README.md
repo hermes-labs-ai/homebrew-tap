@@ -23,6 +23,20 @@ brew install hermes-labs-ai/tap/kwik-e-gate
 kwik-e-gate --version
 ```
 
+Use [SuperSearch](Formula/hermes-supersearch.rb) to see which sources answered
+a saved search. Run this beside your `receipt.json`. The coverage check works
+offline and leaves the receipt unchanged.
+
+```sh
+brew install hermes-labs-ai/tap/hermes-supersearch
+supersearch --help | grep -Fq 'supersearch receipt-coverage ' &&
+  supersearch receipt-coverage receipt.json
+```
+
+Keep the help check and coverage command together. Older versions can treat
+`receipt-coverage` as a public search query. If the check fails, use
+`command -v supersearch` to see which installation is first on your PATH.
+
 Use the fully qualified `hermes-labs-ai/tap/<formula>` name to select this tap.
 The [Formula directory](Formula) is the current package inventory. Each formula
 records its source release, checksum, dependencies, homepage, and executable test.
