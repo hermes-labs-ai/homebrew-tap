@@ -3,8 +3,8 @@ class EvalCoverageCheck < Formula
 
   desc "Check evaluation coverage and compare Inspect AI JSON exports"
   homepage "https://github.com/hermes-labs-ai/eval-coverage-check"
-  url "https://files.pythonhosted.org/packages/90/3e/168460c46b0921a63f60bdf399c19f13ba66b7a52706acaaf12ab53f480b/eval_coverage_check-0.3.0.tar.gz"
-  sha256 "e9114a63ec018d6e64387326f7a3f50543bc2eaa81b303d0c624a1fd874ed160"
+  url "https://files.pythonhosted.org/packages/1b/ef/120d37a3dee376c589db2cd3cd7dba836a2c19ab2cacb5386d5c3b21f4eb/eval_coverage_check-0.4.1.tar.gz"
+  sha256 "4c59cecdf387733ba429c0e1fb8dbbc8206d30942386d1e740894cf4b7b35720"
   license "MIT"
 
   depends_on "python@3.13"
@@ -35,5 +35,9 @@ class EvalCoverageCheck < Formula
     assert_equal 1, report.fetch("ci")
     assert_equal 1, report.fetch("ic")
     assert_equal report, JSON.parse(shell_output("#{command} --fail-on-regression", 3))
+    note = shell_output("#{command} --markdown --fail-on-regression", 3)
+    assert_match "2 of 2 planned cases comparable", note
+    assert_match "https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D", note
+    refute_match "before.json", note
   end
 end

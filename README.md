@@ -23,6 +23,19 @@ brew install hermes-labs-ai/tap/kwik-e-gate
 kwik-e-gate --version
 ```
 
+Use [Eval Coverage Check](Formula/eval-coverage-check.rb) to compare two
+Inspect JSON exports against a saved roster. [Try two runs that both score
+50%](https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D)
+or run the command beside your own files. Replace `match` with your scorer key.
+
+```sh
+brew install hermes-labs-ai/tap/eval-coverage-check
+eval-coverage-check pair --markdown before.json after.json planned.json match
+```
+
+The Markdown note includes a runnable example. Check the counts and status
+before sharing them. Omit `--markdown` for the usual JSON receipt.
+
 Use [SuperSearch](Formula/hermes-supersearch.rb) to see which sources answered
 a saved search. Run this beside your `receipt.json`. The coverage check works
 offline and leaves the receipt unchanged.
