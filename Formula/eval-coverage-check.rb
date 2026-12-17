@@ -3,8 +3,8 @@ class EvalCoverageCheck < Formula
 
   desc "Check evaluation coverage and compare Inspect AI JSON exports"
   homepage "https://github.com/hermes-labs-ai/eval-coverage-check"
-  url "https://files.pythonhosted.org/packages/1b/ef/120d37a3dee376c589db2cd3cd7dba836a2c19ab2cacb5386d5c3b21f4eb/eval_coverage_check-0.4.1.tar.gz"
-  sha256 "4c59cecdf387733ba429c0e1fb8dbbc8206d30942386d1e740894cf4b7b35720"
+  url "https://files.pythonhosted.org/packages/87/60/0729448c1c1138343c281b1d8432c8edd65e55f49bf3a53ae764258852ed/eval_coverage_check-0.4.2.tar.gz"
+  sha256 "c81f809df3d1417899b87c846c202892ab2f17ce1c0828782c144ae33f502ed6"
   license "MIT"
 
   depends_on "python@3.13"
@@ -39,5 +39,11 @@ class EvalCoverageCheck < Formula
     assert_match "2 of 2 planned cases comparable", note
     assert_match "https://hermes-labs-ai.github.io/eval-coverage-check/#pair=%7B%22ci%22%3A1%2C%22ic%22%3A1%7D", note
     refute_match "before.json", note
+
+    rescored = JSON.parse((testpath/"after.json").read)
+    rescored.fetch("eval").fetch("scorers") << { "name" => "grade" }
+    (testpath/"rescored.json").write rescored.to_json
+    error = shell_output("#{bin}/eval-coverage-check inspect rescored.json plan.json grade 2>&1", 2)
+    assert_match "Repeated Inspect scorer name", error
   end
 end
