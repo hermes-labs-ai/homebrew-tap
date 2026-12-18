@@ -3,8 +3,8 @@ class LittleCanary < Formula
 
   desc "Prompt-injection detection using a sacrificial canary model"
   homepage "https://littlecanary.ai"
-  url "https://files.pythonhosted.org/packages/a0/ea/3d7ad2000751cc305dcad6344442b03dbd938fc0efae34eef9410571fc18/little_canary-0.5.2.tar.gz"
-  sha256 "ae33d8677997b11dfdb285faac5234c6f4ad5a515577433908f15a562edf4be6"
+  url "https://files.pythonhosted.org/packages/80/26/659ba778a19cc02d01b797067a8c04831bf7934f47751a87a61595727a6e/little_canary-0.6.0.tar.gz"
+  sha256 "da98c14b516f38e815d2dbb8b71ebb6a49446a03956cf6f4edd399afdad3849e"
   license "Apache-2.0"
 
   depends_on "python@3.13"
