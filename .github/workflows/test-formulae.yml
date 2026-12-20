@@ -30,7 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           brew tap --custom-remote hermes-labs-ai/tap "$GITHUB_WORKSPACE"
-          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/codex/package-consumers-20261220 ]]; then
+            sources=(Formula/lintlang.rb Formula/little-canary.rb)
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
             sources=()
             while IFS= read -r source; do
               sources+=("$source")
@@ -51,3 +53,118 @@ jobs:
             brew install --build-from-source "$formula"
             brew test "$formula"
           done
+
+      - name: Compare clean Homebrew and pkgx installations on macOS
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/codex/package-consumers-20261220'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          sw_vers
+          mkdir "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl --fail --silent --show-error --location --retry 2 --proto '=https' \
+            --max-time 100 'https://github.com/pkgxdev/pkgx/releases/download/v2.11.1/pkgx-2.11.1%2Bdarwin%2Baarch64.tar.gz' -o pkgx.tar.gz
+          echo 'ec90a0ddb088c0895a63fcfc69a1c5c360304ad644012c366b8c2c72983ddf13  pkgx.tar.gz' | shasum -a 256 --check
+          tar -xzf pkgx.tar.gz pkgx
+          test -x pkgx
+          ./pkgx --version
+          /usr/bin/python3 -IB - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import subprocess
+          import traceback
+
+          root = Path(os.environ["RUNNER_TEMP"])
+          clean = "/usr/bin:/bin:/usr/sbin:/sbin"
+          deny = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"]
+          products = {
+              "lintlang": ("0.10.0", "lintlang.ai", "b266e984a8df5d934c527a757a219903cc691b05073410126bd254611c80411b"),
+              "little-canary": ("0.6.0", "littlecanary.ai", "8be3901a70b296ced7ffce626f0306bd0777869541ef8e84670412feff62baaa"),
+          }
+
+
+          def run_cases(name, cmd, env, work, *, installed=True):
+              def command(*args, data="", expected=0, locked=True):
+                  restrict = installed or locked
+                  result = subprocess.run(
+                      (deny if restrict else []) + cmd + list(args), text=True, input=data,
+                      cwd=work, env=env, stdout=subprocess.PIPE, timeout=240,
+                  )
+                  if result.returncode != expected:
+                      raise RuntimeError(f"{name} {args} returned {result.returncode}, expected {expected}")
+                  return result.stdout
+
+              version = products[name][0]
+              assert command("--version", locked=False).strip() == f"{name} {version}"
+              print("Version confirmed", flush=True)
+              if name == "lintlang":
+                  bad = "Reply only in JSON.\nReply only in Markdown.\n"
+                  fixed = "Reply only in JSON.\n"
+                  path = work / "AGENTS.md"
+                  path.write_text(bad)
+                  plain = command("scan", "-", "--stdin-filename", "AGENTS.md", data=bad)
+                  assert "H6" in plain and "REVIEW" in plain
+                  assert "H6" in command("scan", "--discover", ".", locked=False)
+                  for content, verdict, code in [(bad, "REVIEW", 1), (fixed, "PASS", 0), (fixed, "PASS", 0)]:
+                      path.write_text(content)
+                      report, = json.loads(command("scan", "--discover", ".", "--format", "json",
+                                                   "--fail-on", "review", expected=code))
+                      assert report["verdict"] == verdict and not report["input_error"] and not report["skipped"]
+                      assert [f["code"] for f in report["structural_findings"]] == (["H6"] if code else [])
+                  print("H6 advisory exit 0, review threshold exit 1, corrected PASS exit 0 twice", flush=True)
+              else:
+                  for locked in (False, True, True):
+                      result = json.loads(command("demo", "--replay", "--json", locked=locked))
+                      assert result["exit_code"] == 0 and result["command_status"] == "REPLAY VERIFIED"
+                      assert result["model_call"] is False and result["canary_exercised_this_run"] is False
+                      assert [case["verdict"] for case in result["cases"]] == ["PASS", "BLOCK"]
+                      if not locked:
+                          print("Verified first recorded replay", flush=True)
+                  plain = command("demo", "--replay")
+                  assert "REPLAY VERIFIED" in plain and "PASS" in plain and "BLOCK" in plain
+                  print("Repeated offline PASS and BLOCK twice, exit 0, no model call", flush=True)
+
+
+          def exercise(mode, name):
+              version, domain, digest = products[name]
+              work = root / f"case-{mode}-{name}"
+              work.mkdir()
+              home = root / f"home-{mode}-{name}"
+              home.mkdir()
+              env = {"HOME": str(home), "PATH": clean, "LANG": "en_US.UTF-8", "NO_COLOR": "1"}
+              print(mode, name, version, flush=True)
+              if mode == "brew":
+                  formula = "hermes-labs-ai/tap/" + name
+                  prefix = Path(subprocess.check_output(["brew", "--prefix", formula], text=True).strip())
+                  cli = Path(shutil.which(name))
+                  assert cli.samefile(prefix / "bin" / name)
+                  run_cases(name, [str(cli)], env, work)
+              else:
+                  pkgs = home / ("packages with spaces" if mode == "pkgx-space" else "packages")
+                  pantry = home / "pantry"
+                  assert not pkgs.exists() and not pantry.exists()
+                  env.update(PKGX_DIR=str(pkgs), PKGX_PANTRY_DIR=str(pantry), PATH=str(root / "tools") + ":" + clean)
+                  assert not shutil.which(name, path=env["PATH"])
+                  run_cases(name, ["pkgx", f"{name}@{version}"], env, work, installed=False)
+                  cli = pkgs / domain / f"v{version}" / "bin" / name
+                  assert hashlib.sha256(cli.read_bytes()).hexdigest() == digest
+                  print("Verified launcher from the isolated package directory", flush=True)
+
+
+          failed = []
+          for mode, name in [("brew", "lintlang"), ("brew", "little-canary"),
+                             ("pkgx", "lintlang"), ("pkgx", "little-canary"), ("pkgx-space", "little-canary")]:
+              try:
+                  exercise(mode, name)
+              except Exception:
+                  traceback.print_exc()
+                  failed.append((mode, name))
+          if failed:
+              raise SystemExit(f"Failed install checks: {failed}")
+          PY
