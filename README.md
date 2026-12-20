@@ -50,6 +50,25 @@ Keep the help check and coverage command together. Older versions can treat
 `receipt-coverage` as a public search query. If the check fails, use
 `command -v supersearch` to see which installation is first on your PATH.
 
+Use [LintLang](Formula/lintlang.rb) to check for conflicting instructions.
+This example reports `H6`. Remove the Markdown request and rerun for `PASS`.
+
+```sh
+brew install hermes-labs-ai/tap/lintlang
+lintlang --version
+printf '%s\n' 'Reply only in JSON.' 'Reply only in Markdown.' |
+  lintlang scan - --stdin-filename AGENTS.md
+```
+
+Use [Little Canary](Formula/little-canary.rb) to replay two recorded model
+responses offline. Expect `PASS` for the first and `BLOCK` for the second.
+
+```sh
+brew install hermes-labs-ai/tap/little-canary
+little-canary --version
+little-canary demo --replay
+```
+
 Use the fully qualified `hermes-labs-ai/tap/<formula>` name to select this tap.
 The [Formula directory](Formula) is the current package inventory. Each formula
 records its source release, checksum, dependencies, homepage, and executable test.
