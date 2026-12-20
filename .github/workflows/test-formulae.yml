@@ -170,3 +170,157 @@ jobs:
           if failed:
               raise SystemExit(f"Failed install checks: {failed}")
           PY
+
+      - name: Verify tap parity with the proposed conda packages on macOS
+        if: github.event_name == 'workflow_dispatch' && github.repository == 'hermes-labs-ai/homebrew-tap' && github.ref == 'refs/heads/codex/package-consumers-20261220'
+        shell: bash
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -IB - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import subprocess
+          import tempfile
+          import traceback
+
+          assert platform.machine() == "arm64"
+          channel = "https://conda.anaconda.org/conda-forge"
+          targets = {
+              "little-canary": (
+                  "0.6.0", "https://raw.githubusercontent.com/roli-lpci/staged-recipes/49b07a85041e2abf5e689b40aa6ab5ecb2e37f65/recipes/little-canary/recipe.yaml",
+                  "b4c6ef86afa2b5f4934fd8f3e1efc5207ad904dcec6526cf3e3e98777f31337b",
+                  "e9e4b026382ba61e674f32c97da9210e244a49a31c3a9cc4b680e3abfc422e52",
+              ),
+              "lintlang": (
+                  "0.10.0", "https://raw.githubusercontent.com/roli-lpci/staged-recipes/374aaab0b46a38804af6d9e374f25d861e23da73/recipes/lintlang/recipe.yaml",
+                  "fa9c2a33c98f0474e1bc2d9a5c2093a76f1264f264b7a3478cde9bd2335ee225",
+                  "fa9c2a33c98f0474e1bc2d9a5c2093a76f1264f264b7a3478cde9bd2335ee225",
+              ),
+          }
+          brew_cli = {}
+          for tool in targets:
+              prefix = subprocess.check_output(["brew", "--prefix", "hermes-labs-ai/tap/" + tool], text=True).strip()
+              brew_cli[tool] = Path(prefix) / "bin" / tool
+              assert brew_cli[tool].is_file()
+
+
+          def sha256(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+          def run(args, *, seconds=120, text="", offline=False, expected=0):
+              guard = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"] if offline else []
+              proc = subprocess.run(guard + list(args), env=env, cwd=work, text=True, input=text, timeout=seconds,
+                                    stdout=subprocess.PIPE if offline else None)
+              if proc.returncode != expected:
+                  raise RuntimeError(f"{Path(args[0]).name} returned {proc.returncode}, expected {expected}")
+              return proc.stdout.strip() if offline else None
+
+
+          def download(path, url, sha):
+              run(["/usr/bin/curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                   "--max-time", "100", "--retry", "2", url, "-o", path], seconds=335)
+              assert sha256(path) == sha, path.name
+              print("Verified download", path.name, sha, flush=True)
+
+
+          def replay(cli):
+              report = json.loads(run([cli, "demo", "--replay", "--json"], offline=True))
+              assert report["model_call"] is False and report["canary_exercised_this_run"] is False
+              assert (report["command_status"], report["exit_code"], report["egress"]) == ("REPLAY VERIFIED", 0, "none")
+              assert [c["verdict"] for c in report["cases"]] == ["PASS", "BLOCK"]
+              return report["fixture_payload_sha256"], [(i["id"], i["verdict"]) for i in report["cases"]]
+
+
+          def scan(cli):
+              for code in (1, 0, 0):
+                  sample = "Reply only in JSON.\n" + ("Reply only in Markdown.\n" if code else "")
+                  args = [cli, "scan", "-", "--stdin-filename", "AGENTS.md", "--format", "json", "--fail-on", "review"]
+                  row, = json.loads(run(args, text=sample, offline=True, expected=code))
+                  assert not row["input_error"] and not row["skipped"]
+                  assert row["verdict"] == ("REVIEW" if code else "PASS")
+                  assert [i["code"] for i in row["structural_findings"]] == (["H6"] if code else [])
+
+
+          def compare(name):
+              version, url, original, candidate = targets[name]
+              print("Testing", name, version, flush=True)
+              package = work / name
+              package.mkdir()
+              recipe = package / "recipe.yaml"
+              download(recipe, url, original)
+              if name == "little-canary":
+                  old = recipe.read_bytes()
+                  before = b"ae33d8677997b11dfdb285faac5234c6f4ad5a515577433908f15a562edf4be6"
+                  after = b"da98c14b516f38e815d2dbb8b71ebb6a49446a03956cf6f4edd399afdad3849e"
+                  assert old.count(before) == 1 and old.count(b'version: "0.5.2"') == 1
+                  recipe.write_bytes(old.replace(before, after).replace(b'version: "0.5.2"', b'version: "0.6.0"'))
+              assert sha256(recipe) == candidate
+              source_hash = recipe.read_text().split("  sha256: ", 1)[1].splitlines()[0]
+              formula = Path("Formula", name + ".rb").read_text()
+              assert source_hash == formula.split('  sha256 "', 1)[1].split('"', 1)[0]
+              assert f"-{version}.tar.gz" in formula
+              print("Formula source matches recipe", name, source_hash, "recipe", candidate, flush=True)
+              out, prefix = work / ("out-" + name), work / ("env-" + name)
+              assert not prefix.exists() and not out.exists()
+              run([builder, "--no-config", "build", "--recipe", recipe, "--variant", "python_min=3.11",
+                   "--test", "native", "--noarch-build-platform", "osx-arm64", "--package-format", "conda",
+                   "--output-dir", out, "-c", channel, "--channel-priority", "strict"], seconds=950)
+              assert sha256(recipe) == candidate
+              artifact, = (out / "noarch").glob(f"{name}-{version}-*.conda")
+              digest = sha256(artifact)
+              print("Native build and declared tests passed", artifact.name, digest, flush=True)
+              run([installer, "create", "--yes", "--no-rc", "--override-channels", "--strict-channel-priority",
+                   "-p", prefix, "-c", out.resolve().as_uri(), "-c", channel, "python=3.11", "pip",
+                   f"{name}={version}"], seconds=400)
+              rec = json.loads((prefix / "conda-meta" / (artifact.stem + ".json")).read_text())
+              assert (rec["name"], rec["version"], rec["subdir"], rec["sha256"]) == (name, version, "noarch", digest)
+              for meta in (prefix / "conda-meta").glob("*.json"):
+                  i = json.loads(meta.read_text())
+                  if i["name"] != name:
+                      assert i["url"].startswith(channel + "/"), i["name"]
+              py, cli, tap = prefix / "bin/python", prefix / "bin" / name, brew_cli[name]
+              assert not cli.samefile(tap)
+              run([py, "-IB", "-c", "import sys; assert sys.version_info[:2] == (3, 11)"], offline=True)
+              run([py, "-IB", "-m", "pip", "check"], offline=True)
+              for binary in (cli, tap):
+                  assert run([binary, "--version"], offline=True) == f"{name} {version}"
+              print("Verified local artifact, conda-forge dependencies, pip check, version", name, version, flush=True)
+              if name == "little-canary":
+                  assert replay(tap) == replay(cli) == replay(cli)
+                  print("Offline PASS BLOCK with no model call, identical fixture, repeated", flush=True)
+              else:
+                  for binary in (tap, cli):
+                      scan(binary)
+                  print("Offline H6 then corrected PASS twice, same exits 1 0 0", flush=True)
+
+
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"], prefix="cf-") as root:
+              work = Path(root)
+              env = {"PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8", "NO_COLOR": "1"}
+              for var in ("HOME", "TMPDIR", "RATTLER_CACHE_DIR", "XDG_CACHE_HOME", "MAMBA_ROOT_PREFIX"):
+                  (work / var).mkdir()
+                  env[var] = str(work / var)
+              builder, installer = work / "rattler-build", work / "micromamba"
+              download(builder, "https://github.com/prefix-dev/rattler-build/releases/download/v0.81.0/rattler-build-aarch64-apple-darwin",
+                       "d5170318e7735220b6e5f66d51061854c766823b26a1bdf381bfd1d0dfc79c5f")
+              download(installer, "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-osx-arm64",
+                       "ac64879196cd2dac613001da3ca6692d50a2ae1610abea22de054de24dae6476")
+              for exe in (builder, installer):
+                  exe.chmod(0o700)
+                  run([exe, "--version"])
+              failures = []
+              for name in targets:
+                  try:
+                      compare(name)
+                  except Exception:
+                      failures.append(name)
+                      traceback.print_exc()
+              if failures:
+                  raise SystemExit(f"Package comparisons failed for {failures}")
+          PY
