@@ -3,8 +3,8 @@ class HermesRubric < Formula
 
   desc "Evidence-first structured scoring of AI artifacts with LLM-as-judge backends"
   homepage "https://hermes-labs.ai/hermes-rubric"
-  url "https://files.pythonhosted.org/packages/e1/4c/b64c14b29db1d3bd0ef387aea1e825e8f33d3f98f0a2da6cea7a615f3725/hermes_rubric-1.3.2.tar.gz"
-  sha256 "b23fd69325c5bf35a248e3aafbf94ecc7693a7c27606b07bd7fc78c9e0408894"
+  url "https://files.pythonhosted.org/packages/d6/db/9aedde1afe7c6eb3b13487d9a1e99e57b6b4f3834013388f44983a5778ce/hermes_rubric-1.3.3.tar.gz"
+  sha256 "bc24e10037631c09172cb5739e02952232d48508d748401c05b618b86ad36c2f"
   license "Apache-2.0"
 
   depends_on "libyaml"
