@@ -1,10 +1,10 @@
 class HermesBlind < Formula
   include Language::Python::Virtualenv
 
-  desc "Deterministic prompt and session recovery scaffolds for coding agents"
+  desc "Recover the first user request from local Codex and Claude Code logs"
   homepage "https://hermes-labs.ai/open-source"
-  url "https://files.pythonhosted.org/packages/65/c2/e6aa9288dde1a240858f95bbdae20dd386e1a1ba9e8352bbd5fd4812d04d/hermes_blind-0.4.1.tar.gz"
-  sha256 "5092a3d133377f021657b3041643b23d478046677d75a5fa76e205151d66b309"
+  url "https://files.pythonhosted.org/packages/d7/20/64eab7ef865182195f971b38f5bd6f1a9c44475f79fad1bbfcda8949122d/hermes_blind-0.4.2.tar.gz"
+  sha256 "a08ea60f555ead282080d8cf21de62f95dc5c60fc36c239da616e9a592a34768"
   license "Apache-2.0"
 
   depends_on "python@3.13"
