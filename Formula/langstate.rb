@@ -3,8 +3,8 @@ class Langstate < Formula
 
   desc "Inspect and verify compressed LLM conversation state"
   homepage "https://hermes-labs.ai/langstate"
-  url "https://files.pythonhosted.org/packages/3e/1e/30aea617478ebce90aa75a0c6c3f533ca8d1d70d40b6cf7fbb93f2326679/langstate-0.2.6.tar.gz"
-  sha256 "423c0a97c37547beae27bada412efb565f6b0683c16607b14d771867d5247a7a"
+  url "https://files.pythonhosted.org/packages/ee/cc/a9a1b9cbe6bfbe1784dd70155a5443c3d0808f4d763b02af784bd4ace671/langstate-0.2.7.tar.gz"
+  sha256 "25ec101bc369fdc3222569265c74b4d100a9e24e9541b01509330cb116102f4c"
   license "Apache-2.0"
 
   depends_on "python@3.13"
