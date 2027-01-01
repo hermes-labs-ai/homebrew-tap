@@ -3,8 +3,8 @@ class HermesBlind < Formula
 
   desc "Recover the first user request from local Codex and Claude Code logs"
   homepage "https://hermes-labs.ai/open-source"
-  url "https://files.pythonhosted.org/packages/c4/1b/05f936bc5314732ce805878b33002c867a0c3b04763d159c5c570f970fff/hermes_blind-0.5.1.tar.gz"
-  sha256 "ba6e7bb0cffabd9aa59734273763aa8fc0d75dfc3b44fcf931f40dfe14209aaa"
+  url "https://files.pythonhosted.org/packages/84/73/23037f3fc4fdfa2f0e778697bbf6e13dc8d28a2d778248a34a590fc5cb65/hermes_blind-0.5.2.tar.gz"
+  sha256 "4ca6eb71b525a2a83b45d823b6d14ef8ae111a71149ad2e88eb19730c6540df6"
   license "Apache-2.0"
 
   depends_on "python@3.13"

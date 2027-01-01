@@ -3,9 +3,9 @@ class HermesJailbench < Formula
 
   desc "Zero-LLM deterministic jailbreak regression benchmark"
   homepage "https://hermes-labs.ai"
-  url "https://files.pythonhosted.org/packages/b6/21/5c164fe0ca11b087a41906e4500b56cf7c13e6896aa2ff05dad28953c9ff/hermes_jailbench-0.2.2.tar.gz"
-  sha256 "4989ce7b41513bdd617a34a9cb61fd4c2a6f576c18d13c6a09a41797ecad5ea5"
-  license "MIT"
+  url "https://files.pythonhosted.org/packages/5e/d1/5b94274dee27d937339c04b44363a4c49f450496e0e497669494549c8de2/hermes_jailbench-0.2.3.tar.gz"
+  sha256 "35c3428bb1b8bf6d4a902570b5cfe9991225f55c703568a594a81b36c51fe0b3"
+  license "Apache-2.0"
 
   depends_on "rust" => :build
   depends_on "python@3.13"
@@ -91,5 +91,6 @@ class HermesJailbench < Formula
 
   test do
     assert_match "--dry-run", shell_output("#{bin}/hermes-jailbench --help")
+    assert_match "hermes-jailbench #{version}", shell_output("#{bin}/hermes-jailbench --version")
   end
 end
