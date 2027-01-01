@@ -3,8 +3,8 @@ class HermesSupersearch < Formula
 
   desc "Deadline-bounded local search fan-out with source-explicit JSON receipts"
   homepage "https://github.com/hermes-labs-ai/supersearch"
-  url "https://files.pythonhosted.org/packages/f7/07/9fedaeb062fea272c606b9a8fe8872e2a84ad1cfa330b188aa88d0c54593/hermes_supersearch-0.15.0.tar.gz"
-  sha256 "e449d4b51131b4b812f5174a672fb0a4f0171b65dc4091ff93ee190af37917eb"
+  url "https://files.pythonhosted.org/packages/de/28/a98b463adf25c4f1c1c2c47a0debd3a0a8d9bc651a1023173fd64113788c/hermes_supersearch-0.15.1.tar.gz"
+  sha256 "d2d264545aa430b8b1162ef91c4562520fcfb6edbe3345cb8bd32fb969f7d262"
   license "Apache-2.0"
 
   depends_on "cmake" => :build
